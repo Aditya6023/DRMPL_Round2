@@ -1,0 +1,394 @@
+# Q6 — Design Trade-Offs + Engineering Decisions
+
+# Overview
+
+Every production system involves trade-offs.
+
+During the design of the AI Lead Qualification + Smart Response System, the focus was intentionally placed on:
+
+* reliability
+* maintainability
+* scalability
+* implementation clarity
+* production practicality
+
+rather than unnecessary architectural complexity.
+
+The goal was to design a system that could realistically:
+
+* ship quickly
+* operate reliably
+* scale gradually
+* remain easy to debug and maintain
+
+while still supporting future expansion.
+
+---
+
+# 1. Hybrid Rules + AI Instead of Full LLM Dependence
+
+# Decision
+
+The system uses:
+
+* rule-based classification
+* lightweight AI prompting
+* confidence scoring
+
+instead of relying entirely on autonomous LLM decision-making.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* predictable outputs
+* lower operational cost
+* faster inference
+* reduced hallucination risk
+* easier debugging
+* improved production reliability
+
+Rule-based classification also provides better control for:
+
+* business logic
+* scoring thresholds
+* edge-case handling
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* less flexible than fully autonomous LLM reasoning
+* may require periodic rule updates
+* reduced adaptability for highly complex lead behavior
+
+---
+
+# Future Improvement
+
+The system can later evolve into:
+
+* hybrid ML scoring
+* fine-tuned classifiers
+* retrieval-augmented workflows
+* semantic lead understanding
+
+This enables gradual sophistication without overengineering the initial implementation.
+
+---
+
+# 2. Modular Monolith Instead of Full Microservices Architecture
+
+# Decision
+
+The implementation uses a modular monolithic architecture.
+
+The system is logically separated into:
+
+* preprocessing
+* classification
+* response generation
+* validation
+* monitoring
+
+while remaining inside a single deployable backend service.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* faster development
+* simpler deployment
+* easier debugging
+* reduced infrastructure complexity
+* lower operational overhead
+
+For an early-stage AI workflow, a monolith improves engineering speed significantly.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* services cannot scale independently initially
+* tighter coupling compared to distributed systems
+
+---
+
+# Future Improvement
+
+As traffic grows, the architecture can later be separated into:
+
+* lead classification service
+* response generation service
+* analytics service
+* asynchronous processing workers
+
+This supports incremental scaling.
+
+---
+
+# 3. Synchronous API Workflow Instead of Fully Event-Driven Architecture
+
+# Decision
+
+The current implementation primarily uses synchronous API processing.
+
+Lead input → classification → response generation occurs in a single workflow.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* easier implementation
+* simpler testing
+* faster iteration
+* reduced architectural complexity
+* easier debugging during early development
+
+This is practical for moderate workloads and assessment-scale implementation.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* reduced scalability under heavy traffic
+* longer request blocking during AI inference
+
+---
+
+# Future Improvement
+
+The system can later adopt asynchronous processing using:
+
+* Celery
+* Redis queues
+* RabbitMQ
+* Kafka
+
+This would improve:
+
+* throughput
+* concurrency
+* retry handling
+* large-scale reliability
+
+---
+
+# 4. Prompt Engineering Instead of Model Fine-Tuning
+
+# Decision
+
+The system uses:
+
+* prompt engineering
+* structured prompts
+* business rules
+
+instead of custom model fine-tuning.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* faster development
+* lower infrastructure cost
+* easier experimentation
+* reduced training complexity
+* minimal dataset requirements
+
+Prompt-based workflows also enable rapid iteration.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* less domain specialization
+* reduced performance consistency for edge cases
+* dependency on prompt quality
+
+---
+
+# Future Improvement
+
+Future enhancements may include:
+
+* fine-tuned lead qualification models
+* domain-adapted classifiers
+* retrieval-augmented generation (RAG)
+* custom evaluation datasets
+
+---
+
+# 5. Confidence-Based Human Review Instead of Fully Autonomous Automation
+
+# Decision
+
+Low-confidence classifications are routed for manual review.
+
+The system avoids fully autonomous business decision-making.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* safer operational workflows
+* reduced incorrect outreach
+* improved business trust
+* better handling of ambiguous leads
+
+Human oversight is especially important for customer-facing AI systems.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* additional operational overhead
+* reduced automation efficiency
+* slower handling for uncertain leads
+
+---
+
+# Future Improvement
+
+As monitoring data improves:
+
+* thresholds can be optimized
+* automation confidence can increase gradually
+* manual review volume can decrease over time
+
+---
+
+# 6. Structured Outputs Instead of Open-Ended Generation
+
+# Decision
+
+The system uses:
+
+* constrained prompting
+* structured JSON outputs
+* controlled response generation
+
+instead of unrestricted open-ended LLM responses.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* easier parsing
+* reliable integrations
+* reduced malformed outputs
+* safer downstream processing
+* improved observability
+
+Structured outputs improve production stability significantly.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* slightly reduced conversational flexibility
+* less creative output generation
+
+---
+
+# Future Improvement
+
+The architecture can later support:
+
+* richer conversational workflows
+* multi-turn AI interactions
+* adaptive conversational memory
+
+---
+
+# 7. Lightweight Persistence Instead of Complex Distributed Data Infrastructure
+
+# Decision
+
+The design focuses on:
+
+* lightweight DB integration
+* CRM compatibility
+* simple persistence architecture
+
+instead of highly distributed storage systems.
+
+---
+
+# Why This Approach Was Chosen
+
+Benefits:
+
+* rapid implementation
+* lower infrastructure complexity
+* simpler operations
+* faster debugging
+
+This approach is practical for early-stage AI systems.
+
+---
+
+# Trade-Off
+
+Limitation:
+
+* limited large-scale analytics initially
+* reduced event-streaming capabilities
+
+---
+
+# Future Improvement
+
+The architecture can later integrate:
+
+* vector databases
+* analytics warehouses
+* event streaming systems
+* distributed data pipelines
+
+---
+
+# Final Design Philosophy
+
+The overall design intentionally prioritizes:
+
+* reliability
+* maintainability
+* implementation clarity
+* production practicality
+
+over unnecessary architectural complexity.
+
+The goal was to build a system that is:
+
+* scalable
+* explainable
+* maintainable
+* fault-tolerant
+* realistic to deploy
+
+while still leaving clear upgrade paths for future scaling and AI sophistication.

@@ -1,0 +1,471 @@
+# Q2 — Architecture Design + System Explanation
+
+# System Overview
+
+The system is designed as a lightweight semantic retrieval pipeline capable of:
+
+* accepting user input
+* generating embeddings
+* storing vector representations
+* retrieving semantically similar results in real time
+
+The architecture focuses on:
+
+* low latency
+* modularity
+* scalability
+* maintainability
+* production-oriented design principles
+
+The overall goal is to build a practical retrieval system that can later scale into:
+
+* recommendation systems
+* personalization engines
+* lead intelligence systems
+* semantic search platforms
+* retrieval-augmented AI workflows
+
+---
+
+# High-Level Architecture Flow
+
+```text
+User Input
+   ↓
+FastAPI Endpoint
+   ↓
+Validation Layer
+   ↓
+Embedding Generation
+   ↓
+Vector Storage (FAISS)
+   ↓
+Similarity Retrieval
+   ↓
+Top-K Semantic Results
+```
+
+---
+
+# Core Components
+
+The architecture contains the following major components:
+
+| Component         | Responsibility                 |
+| ----------------- | ------------------------------ |
+| FastAPI Layer     | API request handling           |
+| Validation Layer  | Input cleaning & validation    |
+| Embedding Service | Generate semantic embeddings   |
+| Vector Store      | Store embeddings efficiently   |
+| Retrieval Engine  | Similarity search              |
+| Metadata Layer    | Store associated business data |
+| Monitoring Layer  | Logs, metrics, observability   |
+
+---
+
+# 1. Embedding Model Choice
+
+The system uses:
+
+```text
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+for embedding generation.
+
+---
+
+# Why This Model Was Chosen
+
+The model was selected because it provides:
+
+* strong semantic understanding
+* lightweight inference
+* low latency
+* efficient embedding generation
+* good balance between speed and quality
+
+The model generates:
+
+* 384-dimensional embeddings
+
+which are well optimized for semantic similarity search tasks.
+
+---
+
+# Production Advantages
+
+Compared to larger transformer models, MiniLM provides a strong balance between:
+
+* speed
+* accuracy
+* memory efficiency
+* deployment simplicity
+
+This makes it practical for real-time retrieval systems.
+
+---
+
+# Why Not Larger LLM Models?
+
+Using very large transformer models would:
+
+* increase inference latency
+* increase infrastructure cost
+* require more GPU resources
+* reduce retrieval efficiency
+
+For this assessment, a lightweight semantic embedding model is a more practical engineering choice.
+
+---
+
+# 2. Database / Vector Store Choice
+
+The system uses:
+
+```text
+FAISS (Facebook AI Similarity Search)
+```
+
+as the vector retrieval engine.
+
+---
+
+# Why FAISS Was Chosen
+
+FAISS was selected because it is optimized for:
+
+* high-dimensional vector search
+* fast nearest-neighbor retrieval
+* scalable similarity search
+* low-latency retrieval workflows
+
+It is widely used in:
+
+* recommendation systems
+* semantic search systems
+* RAG architectures
+* retrieval-based ML systems
+
+---
+
+# Why Traditional SQL Search Is Not Ideal
+
+Traditional relational databases are not optimized for semantic similarity search on embedding vectors.
+
+Keyword search cannot effectively capture semantic meaning.
+
+FAISS enables efficient vector-based retrieval using nearest-neighbor search algorithms.
+
+---
+
+# Metadata Storage
+
+Along with embeddings, the system can store metadata such as:
+
+* document text
+* timestamps
+* user IDs
+* source information
+* business context
+
+This enables richer retrieval workflows.
+
+---
+
+# Future Scalability Path
+
+For larger production deployments, the architecture could later migrate to:
+
+* Pinecone
+* Weaviate
+* Qdrant
+* pgvector
+
+These distributed vector databases support:
+
+* horizontal scaling
+* persistent vector storage
+* distributed retrieval
+* production cloud deployments
+
+---
+
+# 3. API Flow
+
+The API layer is implemented using FastAPI.
+
+The API exposes endpoints for:
+
+* storing embeddings
+* searching semantic matches
+* health monitoring
+
+---
+
+# Store Flow
+
+```text
+1. User sends text input to /store
+2. FastAPI receives request
+3. Validation layer checks input
+4. Embedding model generates vector
+5. Vector stored inside FAISS index
+6. Original text stored alongside metadata
+7. Success response returned
+```
+
+---
+
+# Search Flow
+
+```text
+1. User sends semantic query to /search
+2. Query embedding generated
+3. FAISS performs similarity search
+4. Top-K nearest embeddings retrieved
+5. Matching documents returned
+```
+
+---
+
+# Example Retrieval Workflow
+
+Example:
+
+Stored Text:
+
+```text
+AI chatbot deployment for customer support
+```
+
+User Query:
+
+```text
+customer service automation
+```
+
+The retrieval engine identifies semantic similarity between the two phrases even if exact keywords do not match.
+
+---
+
+# 4. Data Pipeline
+
+The system follows a semantic retrieval pipeline architecture.
+
+---
+
+# Pipeline Flow
+
+```text
+Input Text
+   ↓
+Validation
+   ↓
+Embedding Generation
+   ↓
+Vector Conversion
+   ↓
+Index Storage
+   ↓
+Similarity Retrieval
+   ↓
+Result Ranking
+```
+
+---
+
+# Validation Layer
+
+Before embedding generation, the preprocessing layer validates:
+
+* empty input
+* invalid formatting
+* duplicate content
+* low-quality requests
+
+This improves:
+
+* system reliability
+* retrieval quality
+* operational efficiency
+
+---
+
+# Embedding Generation
+
+The embedding service converts text into dense vector representations.
+
+These vectors capture:
+
+* semantic meaning
+* contextual similarity
+* linguistic relationships
+
+rather than only keyword overlap.
+
+---
+
+# Retrieval Process
+
+The retrieval engine compares:
+
+* query embeddings
+  against
+* stored embeddings
+
+using vector similarity search.
+
+The system then returns the most semantically relevant matches.
+
+---
+
+# 5. Scaling Strategy
+
+The current implementation is optimized for lightweight semantic retrieval workloads.
+
+However, the architecture was intentionally designed with future scaling in mind.
+
+---
+
+# Scaling for 10k+ / 100k+ Records
+
+For larger datasets, the system can improve retrieval performance using:
+
+* Approximate Nearest Neighbor (ANN) search
+* optimized indexing
+* embedding batching
+* asynchronous processing
+* distributed vector databases
+
+---
+
+# Approximate Nearest Neighbor (ANN)
+
+Instead of brute-force vector comparison, the system can use:
+
+* ANN retrieval
+
+to significantly reduce retrieval latency.
+
+This improves:
+
+* retrieval speed
+* memory efficiency
+* scalability
+
+for large vector datasets.
+
+---
+
+# FAISS Indexing Strategies
+
+FAISS supports scalable indexing techniques such as:
+
+* IVF (Inverted File Index)
+* HNSW (Hierarchical Navigable Small Worlds)
+* Product Quantization (PQ)
+
+These indexing methods improve performance for large-scale similarity search.
+
+---
+
+# Async Processing
+
+For higher traffic systems, embedding generation can be moved into asynchronous processing pipelines using:
+
+* Redis queues
+* Celery workers
+* Kafka-based event streams
+
+This prevents API blocking during heavy workloads.
+
+---
+
+# Horizontal Scaling
+
+The API layer can scale horizontally behind a load balancer.
+
+This improves:
+
+* concurrency
+* throughput
+* fault tolerance
+* request handling capacity
+
+---
+
+# Caching Strategy
+
+Frequently searched queries can also be cached to reduce repeated embedding computation.
+
+Potential caching layers include:
+
+* Redis
+* in-memory cache
+* query result caching
+
+This improves retrieval latency significantly.
+
+---
+
+# 6. Monitoring + Observability
+
+The system should continuously monitor:
+
+* API latency
+* embedding generation time
+* retrieval latency
+* failed requests
+* vector index size
+* cache hit rates
+* search quality metrics
+
+---
+
+# Logging Strategy
+
+Centralized logging improves debugging and observability.
+
+The system logs:
+
+* incoming requests
+* embedding failures
+* retrieval errors
+* API latency
+* indexing statistics
+
+This supports production reliability.
+
+---
+
+# 7. Future Improvements
+
+If additional time and infrastructure were available, future improvements could include:
+
+* distributed vector databases
+* GPU-based embedding inference
+* hybrid keyword + semantic search
+* reranking models
+* metadata filtering
+* retrieval analytics dashboards
+* streaming ingestion pipelines
+
+---
+
+# Final Architecture Philosophy
+
+The architecture was intentionally designed to remain:
+
+* modular
+* lightweight
+* scalable
+* maintainable
+* production-oriented
+
+while avoiding unnecessary infrastructure complexity during the initial implementation phase.
+
+The primary goal was to build a realistic semantic retrieval system that balances:
+
+* performance
+* simplicity

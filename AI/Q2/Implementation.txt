@@ -1,0 +1,396 @@
+# Q2 — AI Pipeline Implementation (Input → Output)
+
+# Project Goal
+
+This implementation demonstrates a production-oriented AI lead qualification pipeline that:
+
+* accepts lead input
+* preprocesses and validates the data
+* classifies the lead as Hot/Warm/Cold
+* generates a personalized response
+* handles fallback scenarios
+* returns structured JSON output
+
+The implementation is intentionally lightweight while following scalable backend engineering practices.
+
+---
+
+# Recommended Project Structure
+
+```text
+app/
+│
+├── main.py
+├── services/
+│   ├── classifier.py
+│   ├── response_generator.py
+│   ├── preprocessing.py
+│   └── fallback_handler.py
+│
+├── models/
+│   └── lead_schema.py
+│
+├── utils/
+│   └── logger.py
+│
+└── sample_data/
+    └── sample_inputs.json
+```
+
+---
+
+# 1. lead_schema.py
+
+```python
+from pydantic import BaseModel, EmailStr
+from typing import Optional
+
+
+class LeadRequest(BaseModel):
+    name: str
+    email: EmailStr
+    company: Optional[str] = None
+    message: str
+    source: Optional[str] = "Website Form"
+```
+
+---
+
+# 2. logger.py
+
+```python
+import logging
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s"
+)
+
+logger = logging.getLogger("lead_pipeline")
+```
+
+---
+
+# 3. preprocessing.py
+
+```python
+import re
+
+
+def preprocess_text(text: str) -> str:
+    """
+    Cleans and normalizes incoming lead messages.
+    """
+
+    text = text.strip()
+    text = re.sub(r"\s+", " ", text)
+
+    return text
+
+
+def validate_input(message: str) -> bool:
+    """
+    Basic validation for low-quality or garbage input.
+    """
+
+    if len(message) < 10:
+        return False
+
+    spam_patterns = ["asdf", "test", "$$$$"]
+
+    for pattern in spam_patterns:
+        if pattern in message.lower():
+            return False
+
+    return True
+```
+
+---
+
+# 4. classifier.py
+
+```python
+from utils.logger import logger
+
+
+HOT_KEYWORDS = [
+    "urgent",
+    "budget approved",
+    "deployment",
+    "enterprise",
+    "immediately",
+    "production"
+]
+
+WARM_KEYWORDS = [
+    "exploring",
+    "researching",
+    "considering",
+    "next quarter"
+]
+
+
+def classify_lead(message: str):
+    """
+    Hybrid rule-based lead classification.
+    In production, this layer can be enhanced with LLM inference.
+    """
+
+    message = message.lower()
+
+    hot_score = sum(keyword in message for keyword in HOT_KEYWORDS)
+    warm_score = sum(keyword in message for keyword in WARM_KEYWORDS)
+
+    if hot_score >= 2:
+        classification = "Hot"
+        confidence = 0.92
+
+    elif warm_score >= 1:
+        classification = "Warm"
+        confidence = 0.74
+
+    else:
+        classification = "Cold"
+        confidence = 0.55
+
+    logger.info(f"Lead classified as {classification}")
+
+    return {
+        "classification": classification,
+        "confidence": confidence
+    }
+```
+
+---
+
+# 5. response_generator.py
+
+```python
+from utils.logger import logger
+
+
+def generate_response(name: str, classification: str, company: str = ""):
+    """
+    Generates personalized responses based on lead category.
+    """
+
+    if classification == "Hot":
+        response = f"""
+Hi {name},
+
+Thanks for reaching out regarding your AI requirements.
+
+Since your request indicates urgent business interest, our team would be happy to schedule a quick consultation to discuss implementation opportunities.
+
+Would you be available for a short discussion this week?
+"""
+
+    elif classification == "Warm":
+        response = f"""
+Hi {name},
+
+Thank you for your interest in AI solutions.
+
+We would be happy to understand your requirements better and share possible approaches that align with your business goals.
+
+Please let us know if you would like additional information or a consultation.
+"""
+
+    else:
+        response = f"""
+Hi {name},
+
+Thank you for reaching out.
+
+We appreciate your interest and our team will review your inquiry and get back to you shortly.
+"""
+
+    logger.info("Response generated successfully")
+
+    return response.strip()
+```
+
+---
+
+# 6. fallback_handler.py
+
+```python
+from utils.logger import logger
+
+
+def fallback_response():
+    """
+    Safe fallback response during failures.
+    """
+
+    logger.warning("Fallback response triggered")
+
+    return {
+        "classification": "Unknown",
+        "confidence": 0.0,
+        "response": "Thank you for reaching out. Our team will contact you shortly."
+    }
+```
+
+---
+
+# 7. main.py
+
+```python
+from fastapi import FastAPI, HTTPException
+
+from models.lead_schema import LeadRequest
+from services.preprocessing import preprocess_text, validate_input
+from services.classifier import classify_lead
+from services.response_generator import generate_response
+from services.fallback_handler import fallback_response
+
+from utils.logger import logger
+
+
+app = FastAPI(
+    title="AI Lead Qualification System",
+    description="Production-oriented AI lead processing pipeline",
+    version="1.0"
+)
+
+
+@app.post("/api/leads")
+def process_lead(lead: LeadRequest):
+
+    try:
+        logger.info("Lead received")
+
+        cleaned_message = preprocess_text(lead.message)
+
+        if not validate_input(cleaned_message):
+            raise HTTPException(status_code=400, detail="Invalid or low-quality input")
+
+        classification_result = classify_lead(cleaned_message)
+
+        response = generate_response(
+            name=lead.name,
+            classification=classification_result["classification"],
+            company=lead.company
+        )
+
+        review_required = classification_result["confidence"] < 0.6
+
+        return {
+            "status": "success",
+            "lead_name": lead.name,
+            "classification": classification_result["classification"],
+            "confidence": classification_result["confidence"],
+            "review_required": review_required,
+            "generated_response": response
+        }
+
+    except Exception as e:
+        logger.error(f"Pipeline failure: {str(e)}")
+
+        return fallback_response()
+```
+
+---
+
+# 8. Example API Request
+
+```json
+{
+  "name": "John Doe",
+  "email": "john@abccorp.com",
+  "company": "ABC Corp",
+  "message": "We need AI chatbot deployment urgently for customer support.",
+  "source": "Website Form"
+}
+```
+
+---
+
+# 9. Example API Response
+
+```json
+{
+  "status": "success",
+  "lead_name": "John Doe",
+  "classification": "Hot",
+  "confidence": 0.92,
+  "review_required": false,
+  "generated_response": "Hi John Doe, Thanks for reaching out regarding your AI requirements..."
+}
+```
+
+---
+
+# 10. Production-Oriented Design Decisions
+
+The implementation intentionally follows production-aware engineering practices:
+
+## Modular Services
+
+Each component is isolated:
+
+* preprocessing
+* classification
+* response generation
+* fallback handling
+* logging
+
+This improves maintainability and scalability.
+
+---
+
+## Structured Outputs
+
+The pipeline returns structured JSON responses for easier downstream integration.
+
+---
+
+## Confidence Scoring
+
+Confidence scoring enables:
+
+* human review workflows
+* fallback handling
+* business validation
+
+---
+
+## Logging & Observability
+
+Centralized logging improves debugging and monitoring.
+
+---
+
+## Failure Handling
+
+The system gracefully handles:
+
+* invalid inputs
+* pipeline failures
+* low-confidence predictions
+* fallback responses
+
+---
+
+# 11. Future Improvements
+
+With additional time, the system could be expanded with:
+
+* OpenAI/GPT integration
+* Redis + Celery async workers
+* PostgreSQL persistence
+* CRM synchronization
+* vector database retrieval
+* human feedback loops
+* analytics dashboards
+* prompt versioning
+* automated evaluation pipelines
+
+---
+
+# Final Notes
+
+This implementation demonstrates a practical AI engineering workflow rather than a purely academic ML pipeline.
+
+The goal was to design a lightweight but scalable backend architecture that reflects how modern AI-powered SaaS systems are commonly built in production environments.

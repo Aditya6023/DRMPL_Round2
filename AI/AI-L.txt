@@ -1,0 +1,42 @@
+varynt-ai-lead-system/
+│
+├── README.md
+├── requirements.txt
+├── .env.example
+│
+├── app/
+│   ├── main.py
+│   ├── routes/
+│   │   └── lead_routes.py
+│   │
+│   ├── services/
+│   │   ├── classifier.py
+│   │   ├── response_generator.py
+│   │   ├── preprocessing.py
+│   │   └── fallback_handler.py
+│   │
+│   ├── models/
+│   │   └── lead_schema.py
+│   │
+│   ├── utils/
+│   │   ├── logger.py
+│   │   └── validators.py
+│   │
+│   └── config/
+│       └── settings.py
+│
+├── docs/
+│   ├── architecture.md
+│   ├── edge_cases.md
+│   ├── monitoring.md
+│   ├── tradeoffs.md
+│   └── prompts.md
+│
+├── diagrams/
+│   └── architecture.png
+│
+├── sample_data/
+│   └── sample_inputs.json
+│
+└── assessment_mapping/
+    └── question_mapping.md

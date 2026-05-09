@@ -1,0 +1,17 @@
+app/
+│
+├── main.py
+├── services/
+│   ├── classifier.py
+│   ├── response_generator.py
+│   ├── preprocessing.py
+│   └── fallback_handler.py
+│
+├── models/
+│   └── lead_schema.py
+│
+├── utils/
+│   └── logger.py
+│
+└── sample_data/
+    └── sample_inputs.json

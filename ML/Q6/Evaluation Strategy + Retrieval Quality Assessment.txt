@@ -1,0 +1,283 @@
+# Q6 — Evaluation Strategy + Retrieval Quality Assessment
+
+# Overview
+
+A semantic retrieval system should not only retrieve results quickly, but also retrieve:
+
+* contextually relevant
+* semantically accurate
+* meaningful matches
+
+The evaluation process therefore focuses on both:
+
+* retrieval quality
+* system performance
+
+The architecture evaluates:
+
+* semantic relevance
+* retrieval accuracy
+* latency
+* operational reliability
+* scalability
+
+---
+
+# 1. Semantic Retrieval Accuracy
+
+The primary goal of the system is to retrieve semantically similar results.
+
+Unlike keyword search, semantic retrieval should understand:
+
+* contextual meaning
+* intent
+* linguistic similarity
+
+rather than only exact word matching.
+
+---
+
+# Example
+
+Stored Text:
+
+```text
+AI chatbot deployment for customer support
+```
+
+User Query:
+
+```text
+customer service automation
+```
+
+Even though the exact words differ, the system should still retrieve the stored text because the semantic meaning is highly related.
+
+---
+
+# Evaluation Goal
+
+The retrieved results should:
+
+* match user intent
+* preserve semantic similarity
+* rank relevant documents highly
+
+---
+
+# 2. Top-K Accuracy Evaluation
+
+The system evaluates retrieval quality using:
+
+* Top-1 accuracy
+* Top-3 accuracy
+* Top-5 accuracy
+
+---
+
+# What Top-K Means
+
+Top-K evaluation measures whether relevant documents appear within the top retrieved results.
+
+Example:
+
+* Top-1 → correct result appears first
+* Top-3 → relevant result appears within first 3 matches
+* Top-5 → relevant result appears within first 5 matches
+
+---
+
+# Why Top-K Matters
+
+In semantic retrieval systems, users typically interact with:
+
+* top search results
+* recommendations
+* ranked matches
+
+Therefore, ranking quality is extremely important.
+
+---
+
+# 3. Similarity Score Validation
+
+The system also evaluates:
+
+* cosine similarity scores
+* vector distance metrics
+
+The similarity score should reflect:
+
+* contextual closeness
+* semantic relevance
+* embedding quality
+
+---
+
+# Expected Behavior
+
+Higher similarity scores should indicate:
+
+* stronger semantic relationships
+* more relevant matches
+
+while unrelated queries should receive lower similarity scores.
+
+---
+
+# 4. Human Evaluation
+
+Semantic retrieval quality can sometimes be subjective.
+
+Therefore, human evaluation is also important.
+
+Human reviewers can manually verify:
+
+* retrieval correctness
+* ranking quality
+* contextual relevance
+* semantic alignment
+
+---
+
+# Why Human Evaluation Matters
+
+Automated similarity metrics alone may not fully capture:
+
+* business relevance
+* contextual usefulness
+* real-world user expectations
+
+Human review helps validate retrieval quality more realistically.
+
+---
+
+# 5. Latency Evaluation
+
+Production systems must also maintain low retrieval latency.
+
+The system therefore tracks:
+
+* embedding generation time
+* vector retrieval latency
+* API response time
+* query throughput
+
+---
+
+# Performance Goals
+
+The retrieval system should remain:
+
+* fast
+* responsive
+* scalable
+
+while handling increasing traffic.
+
+---
+
+# 6. Failure Rate Monitoring
+
+The system continuously monitors:
+
+* failed embedding generation
+* timeout frequency
+* malformed requests
+* retrieval failures
+* indexing errors
+
+---
+
+# Why Reliability Evaluation Matters
+
+Monitoring failure rates helps identify:
+
+* infrastructure instability
+* retrieval bottlenecks
+* degraded model performance
+* scaling limitations
+
+This improves long-term system reliability.
+
+---
+
+# 7. Scalability Evaluation
+
+The system should also be evaluated under larger workloads.
+
+Performance testing can include:
+
+* increasing dataset size
+* concurrent requests
+* retrieval stress testing
+* indexing benchmarks
+
+---
+
+# Goals of Scalability Testing
+
+Scalability evaluation helps measure:
+
+* retrieval speed degradation
+* memory consumption
+* throughput limits
+* indexing efficiency
+
+This ensures the architecture can scale gradually.
+
+---
+
+# 8. Business-Level Evaluation
+
+If deployed in production, the system can also evaluate:
+
+* recommendation quality
+* user engagement
+* personalization effectiveness
+* click-through rate
+* search relevance
+
+---
+
+# Why Business Metrics Matter
+
+A technically accurate retrieval system may still fail if:
+
+* users find results irrelevant
+* recommendations are not useful
+* retrieval does not improve user experience
+
+Business evaluation ensures the system creates practical value.
+
+---
+
+# 9. Continuous Improvement Strategy
+
+The architecture supports continuous improvement using:
+
+* retrieval analytics
+* query monitoring
+* feedback loops
+* embedding evaluation
+* ranking optimization
+
+This enables iterative refinement of retrieval quality over time.
+
+---
+
+# Final Evaluation Philosophy
+
+The evaluation strategy focuses not only on:
+
+* retrieval accuracy
+
+but also:
+
+* latency
+* scalability
+* reliability
+* operational stability
+* real-world usefulness
+
+The overall goal is to build a semantic retrieval system that performs reliably in practical production environments while maintaining strong retrieval relevance and low-latency search performance.
